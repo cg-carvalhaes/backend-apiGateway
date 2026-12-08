@@ -122,4 +122,5 @@ app.delete('/api/v1/filmes/:id', (req, res) => encaminharParaFilmes(req, res, `/
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`API Gateway rodando na porta ${PORT}`);
     console.log(`Apontando para o serviço de usuários em: ${SERVICO_LOGIN_BASE}`);
+    console.log(`Apontando para o serviço de filmes em: ${SERVICO_FILMES_BASE}`);
 });
