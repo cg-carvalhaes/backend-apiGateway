@@ -12,6 +12,7 @@ app.use(express.json());
 
 // CONFIGURAÇÃO: URL base dos microsserviços (SEM /api/login no final)
 const SERVICO_LOGIN_BASE = process.env.URL_LOGIN || 'http://localhost:3002';
+const SERVICO_FILMES_BASE = process.env.URL_FILMES || 'http://localhost:3004';
 
 // ==========================================
 // ROTAS DE LOGIN E USUÁRIOS (Repassadas ao back-login)
@@ -83,6 +84,39 @@ app.delete('/api/usuarios/:id', async (req, res) => {
         res.status(502).json({ erro: 'Serviço de Usuários indisponível' });
     }
 });
+
+// Helper genérico para repassar requisições ao microsserviço de filmes
+async function encaminharParaFilmes(req, res, rotaDestino) {
+    try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (req.headers.authorization) {
+            headers.Authorization = req.headers.authorization;
+        }
+
+        const opcoes = {
+            method: req.method,
+            headers
+        };
+
+        if (!['GET', 'HEAD'].includes(req.method)) {
+            opcoes.body = JSON.stringify(req.body);
+        }
+
+        const resposta = await fetch(`${SERVICO_FILMES_BASE}${rotaDestino}`, opcoes);
+        const dados = await resposta.json();
+        return res.status(resposta.status).json(dados);
+    } catch (error) {
+        console.error('Erro no serviço de filmes:', error);
+        return res.status(502).json({ erro: 'Serviço de Filmes indisponível' });
+    }
+}
+
+// Rotas de Filmes repassadas ao backend-filmes
+app.get('/api/v1/filmes', (req, res) => encaminharParaFilmes(req, res, '/api/v1/filmes'));
+app.get('/api/v1/filmes/:id', (req, res) => encaminharParaFilmes(req, res, `/api/v1/filmes/${req.params.id}`));
+app.post('/api/v1/filmes', (req, res) => encaminharParaFilmes(req, res, '/api/v1/filmes'));
+app.put('/api/v1/filmes/:id', (req, res) => encaminharParaFilmes(req, res, `/api/v1/filmes/${req.params.id}`));
+app.delete('/api/v1/filmes/:id', (req, res) => encaminharParaFilmes(req, res, `/api/v1/filmes/${req.params.id}`));
 
 // Inicialização do Servidor
 app.listen(PORT, '0.0.0.0', () => {
