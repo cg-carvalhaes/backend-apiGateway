@@ -119,7 +119,7 @@ app.put('/api/v1/filmes/:id', (req, res) => encaminharParaFilmes(req, res, `/api
 app.delete('/api/v1/filmes/:id', (req, res) => encaminharParaFilmes(req, res, `/api/v1/filmes/${req.params.id}`));
 
 // Inicialização do Servidor
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, '::', () => {
     console.log(`API Gateway rodando na porta ${PORT}`);
     console.log(`Apontando para o serviço de usuários em: ${SERVICO_LOGIN_BASE}`);
     console.log(`Apontando para o serviço de filmes em: ${SERVICO_FILMES_BASE}`);
